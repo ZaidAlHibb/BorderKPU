@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6df6">
+<title>Border Video Editor – KPUM FT ULM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-tab="add">
+
+<main class="app">
+
+  <!-- ===== PRATINJAU (selalu terlihat; di HP menempel di atas) ===== -->
+  <section class="pn stage" aria-label="Pratinjau">
+    <div class="cw"><canvas id="cv" width="1080" height="1920"></canvas></div>
+    <div class="tl">
+      <button id="bp" class="play" aria-label="Putar">▶ Putar</button>
+      <input type="range" id="sk" min="0" max="1" step="0.01" value="0" aria-label="Posisi waktu">
+      <span class="mu tm" id="tm">0.0 / 0.0 dtk</span>
+    </div>
+  </section>
+
+  <!-- ===== PANEL SAMPING (di HP jadi tab) ===== -->
+  <aside class="side">
+
+    <!-- TAB: TAMBAH -->
+    <section class="pn tabpanel" data-p="add">
+      <h1>Border Video Editor</h1>
+
+      <div class="kpum">
+        <div class="thumb"><img src="assets/borders/kpum-ft-ulm-thumb.png" alt="Pratinjau border KPUM FT ULM" width="216" height="384"></div>
+        <div class="kinfo">
+          <b>Border KPUM FT ULM</b>
+          <span class="mu">Frame 1080×1920 untuk story / reels, area tengah kosong untuk videomu.</span>
+          <button class="p" id="kpumAll">Pakai paket KPUM</button>
+          <span class="mu sm">Border + judul di kotak atas + keterangan di bawah LIVE REPORT.</span>
+          <div class="row">
+            <button id="kpumB">Border saja</button>
+            <button id="kpumI">Versi gambar</button>
+          </div>
+        </div>
+      </div>
+
+      <h2>Media</h2>
+      <div class="grid">
+        <button class="p" id="addVid">🎬 Video</button>
+        <button class="p" id="addImg">🖼 Border gambar</button>
+        <button class="p" id="addVB">🎞 Border video</button>
+      </div>
+
+      <h2>Teks</h2>
+      <div class="grid">
+        <button class="p" id="addT">🔤 Teks</button>
+        <button class="p" id="addJ">Judul KPUM</button>
+        <button class="p" id="addK">Ket. LIVE REPORT</button>
+        <button id="addF">Upload font</button>
+      </div>
+
+      <h2>Pengaturan</h2>
+      <label class="f"><input type="checkbox" id="auto" checked> Video baru otomatis diurutkan setelah video sebelumnya</label>
+      <label class="f">Warna latar <input type="color" id="bg" value="#000000"></label>
+
+      <details class="help">
+        <summary>Cara pakai</summary>
+        <ol>
+          <li>Tab <b>Tambah</b>: tekan <b>Pakai paket KPUM</b>, lalu tambah <b>Video</b> satu per satu.</li>
+          <li>Seret video di pratinjau untuk memindah. Seret titik biru di pojok kanan bawah, atau cubit dengan dua jari, untuk mengubah ukuran.</li>
+          <li>Tab <b>Layer</b>: pilih layer. Tab <b>Atur</b>: waktu mulai, teks, urutan, kunci.</li>
+          <li>Tab <b>Ekspor</b>: rekam hasilnya. Biarkan layar menyala sampai selesai.</li>
+        </ol>
+        <p class="mu">Tidak ada data yang diunggah atau disimpan; semua diproses di perangkatmu.</p>
+      </details>
+    </section>
+
+    <!-- TAB: LAYER -->
+    <section class="pn tabpanel" data-p="layer">
+      <h2 class="first">Layer <span class="mu">(atas = paling depan)</span></h2>
+      <div id="ls"></div>
+    </section>
+
+    <!-- TAB: ATUR -->
+    <section class="pn tabpanel" data-p="set">
+      <h2 class="first">Layer terpilih</h2>
+      <p class="mu" id="noSel">Pilih layer dulu: ketuk video di pratinjau atau pilih di tab Layer.</p>
+      <div id="ctl" hidden>
+        <div class="f" id="stw">Mulai di detik <input type="number" id="stn" min="0" step="0.1" inputmode="decimal"></div>
+        <div id="trw" hidden>
+          <div class="f">Potong: ambil dari <input type="text" id="tin" class="tm2" inputmode="decimal" placeholder="0:00"> sampai <input type="text" id="tout" class="tm2" inputmode="decimal" placeholder="0:00"></div>
+          <p class="mu sm" id="trn"></p>
+        </div>
+
+        <div id="txw" hidden>
+          <textarea id="tt" rows="2"></textarea>
+          <div class="f">Font <select id="tf"></select></div>
+          <div class="f">Ukuran <input type="number" id="ts" min="10" max="800" inputmode="numeric"> Warna <input type="color" id="tc"></div>
+          <div class="f">Outline <input type="number" id="tow" min="0" max="80" inputmode="numeric"> <input type="color" id="toc"></div>
+          <label class="f"><input type="checkbox" id="tb"> Tebal</label>
+        </div>
+
+        <div class="f" id="bmw" hidden>Latar border
+          <select id="bm">
+            <option value="source-over">Transparan (alpha)</option>
+            <option value="screen">Hapus hitam</option>
+            <option value="multiply">Hapus putih</option>
+          </select>
+        </div>
+
+        <label class="f"><input type="checkbox" id="lk"> Kunci (sentuhan menembus layer ini)</label>
+
+        <div class="grid">
+          <button id="mvUp">⬆ Naik</button>
+          <button id="mvDn">⬇ Turun</button>
+          <button id="fitW">Penuh lebar</button>
+          <button id="fitH">Isi kanvas</button>
+          <button id="ctr">Tengahkan</button>
+          <button id="del" class="r">Hapus</button>
+        </div>
+      </div>
+    </section>
+  </aside>
+
+  <!-- TAB: EKSPOR -->
+  <section class="pn export tabpanel" data-p="export">
+    <h2 class="first">Ekspor</h2>
+    <div class="row nm">
+      <button class="r big" id="br">● Ekspor MP4</button>
+    </div>
+    <progress id="prog" value="0" max="1" hidden></progress>
+    <p class="mu" id="st">Kanvas 1080×1920</p>
+    <div id="res"></div>
+  </section>
+
+</main>
+
+<!-- bilah tab (hanya muncul di HP) -->
+<nav class="tabbar" aria-label="Menu">
+  <button data-t="add" class="on"><span>＋</span>Tambah</button>
+  <button data-t="layer"><span>☰</span>Layer</button>
+  <button data-t="set"><span>⚙</span>Atur</button>
+  <button data-t="export"><span>⬇</span>Ekspor</button>
+</nav>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<input id="pickV" type="file" accept="video/*" multiple hidden>
+<input id="pickI" type="file" accept="image/*" multiple hidden>
+<input id="pickB" type="file" accept="video/*,.webm,.mov" multiple hidden>
+<input id="pickF" type="file" accept=".ttf,.otf,.woff,.woff2" multiple hidden>
+
+<script src="js/preset.js"></script>
+<script src="js/state.js"></script>
+<script src="js/layers.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/export.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
