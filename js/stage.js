@@ -3,41 +3,49 @@
 function setPlayLabel(){$('bp').textContent=playing?'⏸ Jeda':'▶ Putar'}
 function pauseAll(){L.forEach(l=>{if(l.t==='v'||l.t==='b')l.el.pause()})}
 
+/* border video: biarkan berputar sendiri (loop). Seek border mahal, jadi hanya saat slider digeser. */
 function syncB(){
   L.forEach(l=>{if(l.t!=='b')return;const v=l.el,loc=T%l.dur;
-    if(playing){if(v.paused)v.play().catch(()=>{});
-      const d=Math.abs(v.currentTime-loc);if(d>.3&&d<l.dur-.3)v.currentTime=loc}
-    else{if(!v.paused)v.pause();if(Math.abs(v.currentTime-loc)>.05)v.currentTime=loc}});
+    if(playing){if(v.paused){v.currentTime=loc;v.play().catch(()=>{})}}
+    else{if(!v.paused)v.pause();if(Math.abs(v.currentTime-loc)>.1)v.currentTime=loc}});
 }
 function sync(){
   syncB();
-  vids().forEach(l=>{const v=l.el,loc=l.in+(T-l.start);
+  vids().forEach(l=>{const v=l.el,loc=T-l.start;
     if(act(l)){
-      if(playing){if(v.paused)v.play().catch(()=>{});if(Math.abs(v.currentTime-loc)>.3)v.currentTime=loc}
+      if(playing){if(v.paused){v.currentTime=Math.max(0,loc);v.play().catch(()=>{})}
+        else if(Math.abs(v.currentTime-loc)>.8)v.currentTime=loc}   /* toleransi longgar: tidak loncat-loncat */
       else{if(!v.paused)v.pause();if(Math.abs(v.currentTime-loc)>.05)v.currentTime=loc}
     }else{
       if(!v.paused)v.pause();
-      if(!playing){const c=Math.min(Math.max(loc,l.in),l.in+l.dur-.05);if(Math.abs(v.currentTime-c)>.05)v.currentTime=c}
+      if(!playing){const c=Math.min(Math.max(loc,0),l.dur-.05);if(Math.abs(v.currentTime-c)>.05)v.currentTime=c}
     }});
 }
 
+/* gambar satu frame ke kanvas (dipakai pratinjau dan render offline) */
+function drawScene(showSel){
+  cx.fillStyle=bgc;cx.fillRect(0,0,W,H);
+  L.forEach(l=>{
+    if(l.t==='t')drawT(l);
+    else if(l.t==='b'){cx.save();cx.globalCompositeOperation=l.bm;try{cx.drawImage(l.over||l.el,l.x,l.y,l.w,l.h)}catch(e){}cx.restore()}
+    else if(l.t==='i'||act(l)){try{cx.drawImage(l.el,l.x,l.y,l.w,l.h)}catch(e){}}
+  });
+  if(showSel&&sel!=null){const l=S();
+    cx.save();cx.strokeStyle='#2f6df6';cx.lineWidth=4;cx.setLineDash([14,9]);cx.strokeRect(l.x,l.y,l.w,l.h);
+    cx.setLineDash([]);cx.fillStyle='#2f6df6';cx.fillRect(l.x+l.w-28,l.y+l.h-28,56,56);cx.restore()}
+}
+
+let lastUi=0;
 function frame(ts){
+  if(off){last=ts;requestAnimationFrame(frame);return}   /* saat render offline, pratinjau live dimatikan */
   const dt=last?Math.min(.25,(ts-last)/1000):0;last=ts;
   if(playing){T+=dt;
     if(T>=total()){if(rec)stopRec();else{playing=false;T=0;pauseAll();setPlayLabel()}}}
   sync();
-  cx.fillStyle=$('bg').value;cx.fillRect(0,0,W,H);
-  L.forEach(l=>{
-    if(l.t==='t')drawT(l);
-    else if(l.t==='b'){cx.save();cx.globalCompositeOperation=l.bm;try{cx.drawImage(l.el,l.x,l.y,l.w,l.h)}catch(e){}cx.restore()}
-    else if(l.t==='i'||act(l)){try{cx.drawImage(l.el,l.x,l.y,l.w,l.h)}catch(e){}}
-  });
-  if(!rec&&sel!=null){const l=S();
-    cx.save();cx.strokeStyle='#2f6df6';cx.lineWidth=4;cx.setLineDash([14,9]);cx.strokeRect(l.x,l.y,l.w,l.h);
-    cx.setLineDash([]);cx.fillStyle='#2f6df6';cx.fillRect(l.x+l.w-28,l.y+l.h-28,56,56);cx.restore()}
-  if(!drag)$('sk').value=T;
-  $('tm').textContent=T.toFixed(1)+' / '+total().toFixed(1)+' dtk';
-  if(rec)$('prog').value=Math.min(1,T/total());
+  drawScene(true);
+  if(ts-lastUi>120){lastUi=ts;                       /* DOM tidak perlu diubah tiap frame */
+    if(!drag)$('sk').value=T;
+    $('tm').textContent=T.toFixed(1)+' / '+total().toFixed(1)+' dtk'}
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

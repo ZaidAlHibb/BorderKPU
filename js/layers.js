@@ -23,7 +23,7 @@ function addV(f){
   v.onloadedmetadata=()=>{
     const w=W,h=W*v.videoHeight/v.videoWidth,
           st=$('auto').checked?Math.max(0,...vids().map(l=>l.start+l.dur)):0;
-    const l={t:'v',el:v,name:f.name,x:0,y:(H-h)/2,w,h,start:st,dur:v.duration,full:v.duration,in:0,lock:false};
+    const l={t:'v',el:v,name:f.name,x:0,y:(H-h)/2,w,h,start:st,dur:v.duration,lock:false};
     const i=insertIdx();L.splice(i,0,l);sel=i;v.currentTime=.01;ui()};
 }
 
@@ -110,14 +110,6 @@ function fitH(){
   if(l.t==='t'){l.y=(H-l.h)/2;return}
   if(l.t==='i'||l.t==='b'){Object.assign(l,{x:0,y:0,w:W,h:H});return}
   const r=l.w/l.h;l.h=H;l.w=H*r;l.x=(W-l.w)/2;l.y=0;
-}
-/* potong video: tin/tout dalam detik sumber. Video sesudahnya ikut bergeser bila urutan otomatis aktif */
-function trim(l,tin,tout){
-  tin=Math.min(Math.max(0,isNaN(tin)?l.in:tin),l.full-.1);
-  tout=Math.min(l.full,Math.max(tin+.1,isNaN(tout)?l.in+l.dur:tout));
-  const old=l.start+l.dur,nd=tout-tin,delta=nd-l.dur;
-  if($('auto').checked&&delta)vids().forEach(q=>{if(q!==l&&q.start>=old-.05)q.start=Math.max(0,q.start+delta)});
-  l.in=tin;l.dur=nd;
 }
 function ctr(){
   const l=S();if(!l)return;

@@ -56,7 +56,6 @@ button.big{width:100%;min-height:48px;font-weight:600}
 button:disabled{opacity:.45;cursor:default}
 button:active{filter:brightness(.92)}
 input[type=number]{width:84px;cursor:text}
-input.tm2{width:84px;cursor:text;font:inherit;color:var(--tx);background:var(--pn);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;text-align:center}
 input[type=color]{width:44px;height:36px;padding:2px;border:1px solid var(--bd);border-radius:8px;background:var(--pn)}
 input[type=range]{height:32px;accent-color:var(--ac)}
 textarea{width:100%;cursor:text;resize:vertical}

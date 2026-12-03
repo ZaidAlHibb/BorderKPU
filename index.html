@@ -87,10 +87,6 @@
       <p class="mu" id="noSel">Pilih layer dulu: ketuk video di pratinjau atau pilih di tab Layer.</p>
       <div id="ctl" hidden>
         <div class="f" id="stw">Mulai di detik <input type="number" id="stn" min="0" step="0.1" inputmode="decimal"></div>
-        <div id="trw" hidden>
-          <div class="f">Potong: ambil dari <input type="text" id="tin" class="tm2" inputmode="decimal" placeholder="0:00"> sampai <input type="text" id="tout" class="tm2" inputmode="decimal" placeholder="0:00"></div>
-          <p class="mu sm" id="trn"></p>
-        </div>
 
         <div id="txw" hidden>
           <textarea id="tt" rows="2"></textarea>
@@ -129,7 +125,7 @@
       <button class="r big" id="br">● Ekspor MP4</button>
     </div>
     <progress id="prog" value="0" max="1" hidden></progress>
-    <p class="mu" id="st">Kanvas 1080×1920</p>
+    <p class="mu" id="st">Kanvas 1080×1920 · dirender frame demi frame, jadi hasilnya mulus walau prosesnya agak lama. Biarkan layar menyala.</p>
     <div id="res"></div>
   </section>
 
@@ -154,6 +150,7 @@
 <script src="js/state.js"></script>
 <script src="js/layers.js"></script>
 <script src="js/stage.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5/build/mp4-muxer.js"></script>
 <script src="js/export.js"></script>
 <script src="js/main.js"></script>
 </body>
